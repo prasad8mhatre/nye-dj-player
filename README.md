@@ -1,6 +1,6 @@
 # 31 Dec · NYE Audio + Video DJ Cinema Player
 
-**Live App (Cloudflare):** https://nye-dj-player.sarathi-mcp-worker.workers.dev
+**Live App (Cloudflare Pages):** https://nye-dj-player.pages.dev
 
 A production-ready, Netflix-style **YouTube Audio + Video DJ Player** built for New Year's Eve parties. Answer 3 quick questions about your crowd, language, and vibe, and the player curates a randomized, beat-paced YouTube audio + video mix with seamless equal-power crossfades, concert stage lighting, a 64-band spectrum equalizer, and a real-person follow-along choreography guide.
 
@@ -34,9 +34,8 @@ This project includes `wrangler.jsonc` and `_headers` (with `Referrer-Policy: st
 
 ### Option A: Cloudflare CLI (`wrangler`)
 ```bash
-npx wrangler deploy
+npx wrangler pages deploy . --project-name nye-dj-player
 ```
-*(Or classic Cloudflare Pages: `npx wrangler pages deploy . --project-name nye-dj-player --force`)*
 
 ### Option B: Cloudflare Pages Git Integration
 1. In Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages**, connect `prasad8mhatre/nye-dj-player`.
