@@ -215,6 +215,20 @@ const TRACK_CATALOG = [
     ]
   },
   {
+    id: "5y0t9hUYjzs",
+    title: "31 December Party Night Songs Remix",
+    artist: "PVT MAD MUSIC",
+    region: "india",
+    lang: "Hindi",
+    crowds: ["friends20s", "family", "genz", "marathi_community", "punjabi_community"],
+    moods: ["banger", "dance", "desi_dhol"],
+    bpm: 128,
+    energy: 10,
+    trending: true,
+    peakStart: 12,
+    peakEnd: 180
+  },
+  {
     id: "Z6NMJ1ig9gw",
     title: "New Year Party Dance Anthems 2027",
     artist: "KEDROCK · T-Series",
