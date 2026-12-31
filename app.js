@@ -147,6 +147,7 @@ const state = {
   crossfader: 0, // 0 = A, 100 = B
   isMixing: false,
   lastMixFinishedAt: 0,
+  brokenIds: new Set(),
   clipLoop: { active: false, start: 0, end: 0 },
   playersReady: { A: false, B: false },
   confetti: Array.from({ length: 70 }, () => ({
@@ -282,17 +283,35 @@ function createDeckPlayer(elId, deckName, initialVideoId, shouldAutoplay) {
         }
       },
       onError: () => {
-        // Hide unavailable YouTube screen completely and mix to next track without double-skipping
+        const failedTrack = deckName === state.activeDeck
+          ? state.queue[state.currentIndex]
+          : state.queue[(state.currentIndex + 1) % state.queue.length];
+        if (failedTrack) state.brokenIds.add(failedTrack.id);
+
+        // Remove broken track from queue so neither deck ever cues it again
+        state.queue = state.queue.filter((t) => !state.brokenIds.has(t.id));
+        if (state.currentIndex >= state.queue.length) state.currentIndex = 0;
+        renderQueue();
+
+        // If standby deck failed while pre-buffering, immediately pre-buffer the next valid track
+        if (deckName !== state.activeDeck) {
+          const nextTrack = state.queue[(state.currentIndex + 1) % state.queue.length];
+          if (nextTrack) prebufferDeck(deckName, nextTrack);
+          return;
+        }
+
+        // Active deck failed: hide unavailable screen, keep beat alive, and load next valid track
         const layerEl = document.getElementById(deckName === 'A' ? 'layerA' : 'layerB');
         if (layerEl) layerEl.style.opacity = '0';
-        if (deckName === state.activeDeck && !state.isMixing) {
-          const track = state.queue[state.currentIndex];
-          startFallbackBeat(track ? track.bpm : 126);
-          if (state.queue.length > 1) {
-            setTimeout(() => {
-              if (fallbackBeatTimer && !state.isMixing) triggerAutoMixNow();
-            }, 600);
-          }
+        if (!state.isMixing && state.queue.length > 0) {
+          const nextTrack = state.queue[state.currentIndex];
+          startFallbackBeat(nextTrack ? nextTrack.bpm : 126);
+          setTimeout(() => {
+            if (state.queue.length > 0) {
+              cueDeck(state.activeDeck, state.queue[state.currentIndex], true);
+              updateNowPlayingUI();
+            }
+          }, 500);
         }
       },
       onStateChange: (e) => {
