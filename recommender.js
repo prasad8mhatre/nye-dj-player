@@ -670,6 +670,17 @@ const TRACK_CATALOG = [
   }
 ];
 
+// Merge verified EXTRA_TRACKS from catalog-data.js if loaded (deduplicated by ID)
+if (typeof EXTRA_TRACKS !== 'undefined' && Array.isArray(EXTRA_TRACKS)) {
+  const existingIds = new Set(TRACK_CATALOG.map((t) => t.id));
+  EXTRA_TRACKS.forEach((t) => {
+    if (!existingIds.has(t.id)) {
+      TRACK_CATALOG.push(t);
+      existingIds.add(t.id);
+    }
+  });
+}
+
 function recommendPlaylist({ region, crowd, mood }) {
   // Special Fusion Mode: Interleave Marathi + Hindi + Punjabi + English famous hits (fully randomized each session)
   if (region === 'india_fusion') {
@@ -690,7 +701,7 @@ function recommendPlaylist({ region, crowd, mood }) {
       const j = Math.floor(Math.random() * (i + 1));
       [buckets[i], buckets[j]] = [buckets[j], buckets[i]];
     }
-    for (let round = 0; round < 5 && fusion.length < 16; round++) {
+    for (let round = 0; round < 10 && fusion.length < 36; round++) {
       for (const bucket of buckets) {
         const next = bucket.find((t) => !seen.has(t.id));
         if (next) {
@@ -735,7 +746,7 @@ function recommendPlaylist({ region, crowd, mood }) {
   });
 
   scored.sort((a, b) => b.score - a.score);
-  const top = scored.slice(0, 14);
+  const top = scored.slice(0, 32);
 
   // Guarantee at least 3 latest trending songs are present in the playlist
   const trendingPool = pool.filter((t) => t.trending && !top.some((x) => x.id === t.id));
