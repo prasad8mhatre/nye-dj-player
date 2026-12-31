@@ -685,7 +685,7 @@ function recommendPlaylist({ region, crowd, mood }) {
   // Special Fusion Mode: Interleave Marathi + Hindi + Punjabi + English famous hits (fully randomized each session)
   if (region === 'india_fusion') {
     const scoreTrack = (t) => {
-      const s = (t.trending ? 14 : 0) + (t.moods.includes(mood) ? 16 : 0) + (t.crowds.includes(crowd) ? 10 : 0) + Math.random() * 38;
+      const s = (t.trending ? (mood === 'banger' ? 32 : 18) : 0) + (t.moods.includes(mood) ? 16 : 0) + (t.crowds.includes(crowd) ? 10 : 0) + Math.random() * 32;
       return { ...t, score: s };
     };
     const marathi = TRACK_CATALOG.filter((t) => t.region === 'india_marathi').map(scoreTrack).sort((a, b) => b.score - a.score);
@@ -738,7 +738,7 @@ function recommendPlaylist({ region, crowd, mood }) {
     else if (mood === 'banger' && track.energy >= 8) score += 12;
 
     if (track.crowds.includes(crowd)) score += 25;
-    if (track.trending) score += 12; // Boost latest trending hits
+    if (track.trending) score += (mood === 'banger' ? 32 : 18); // Prioritize 2025/2026 latest hits
 
     // Strong DJ shuffle jitter so ANY playlist starts with a fresh randomized order
     score += Math.random() * 38;
