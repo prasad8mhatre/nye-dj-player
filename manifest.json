@@ -1,0 +1,15 @@
+{
+  "name": "31 Dec · NYE DJ Cinema Player",
+  "short_name": "NYE DJ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#e50914",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
