@@ -387,7 +387,7 @@ async function fetchSkipSegments(videoId) {
 }
 
 function getTrackStartSeconds(track) {
-  if (!isTrackPeakActive(track)) return 0;
+  if (!isTrackPeakActive(track) || track?.isShort) return 0;
   return track.peakStart || 20; // Skip slow intro/dialogue straight to high-beat section
 }
 
@@ -1589,7 +1589,7 @@ document.getElementById('btnAddCustomYt').onclick = () => {
     return;
   }
 
-  const match = raw.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  const match = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
   const id = match ? match[1] : (raw.length === 11 ? raw : null);
   if (!id) {
     showToast('Invalid YouTube Video or Playlist URL');
@@ -1641,14 +1641,15 @@ const REGION_CODES = {
   eastasia: 'KR'
 };
 const INDEX_QUERIES = {
-  india: ['Marathi DJ party songs', 'Bollywood party songs 2025 2026', 'Punjabi party hits', 'South Indian dance hits', 'Hindi DJ remix'],
-  india_marathi: ['Marathi DJ party songs', 'Zingaat Lavani DJ remix', 'Marathi Halgi mix', 'Ajay Atul party hits', 'Bollywood Marathi party'],
-  india_punjabi: ['Punjabi party hits 2025 2026', 'Karan Aujla AP Dhillon party', 'Bhangra club remix', 'Desi hip hop party'],
-  india_south: ['Tamil party dance hits', 'Telugu mass party songs', 'Anirudh party hits', 'South Indian DJ remix'],
-  global: ['Pop party hits', 'EDM festival hits', 'Dance club hits', '90s 2000s party anthems', 'Nu disco house mix'],
-  latam: ['Reggaeton party hits', 'Latin pop dance', 'Salsa party classics', 'Bad Bunny party'],
-  europe: ['Eurodance hits', 'European club house', 'Ibiza dance mix', 'Festival EDM'],
-  eastasia: ['K-Pop party hits', 'J-Pop dance', 'City pop mix', 'K-Pop 2025 2026 hits']
+  india_fusion: ['Marathi DJ party songs', 'Bollywood party songs 2026', 'Punjabi party hits', 'Trending Hindi shorts dance', 'Marathi song shorts', 'Viral English dance hits'],
+  india: ['Marathi DJ party songs', 'Bollywood party songs 2026', 'Punjabi party hits', 'South Indian dance hits', 'Hindi DJ remix', 'Trending Indian music shorts'],
+  india_marathi: ['Marathi DJ party songs', 'Lavani DJ remix', 'Marathi Halgi mix', 'Ajay Atul party hits', 'Marathi dance shorts'],
+  india_punjabi: ['Punjabi party hits 2026', 'Karan Aujla AP Dhillon party', 'Bhangra club remix', 'Punjabi dance shorts'],
+  india_south: ['Tamil party dance hits', 'Telugu mass party songs', 'Anirudh party hits', 'South Indian dance shorts'],
+  global: ['Pop party hits 2026', 'EDM festival hits', 'Dance club hits', '90s 2000s party anthems', 'Viral dance shorts'],
+  latam: ['Reggaeton party hits', 'Latin pop dance', 'Salsa party classics', 'Reggaeton dance shorts'],
+  europe: ['Eurodance hits', 'European club house', 'Ibiza dance mix', 'Festival EDM shorts'],
+  eastasia: ['K-Pop party hits', 'J-Pop dance', 'City pop mix', 'K-Pop dance shorts']
 };
 const savedKey = localStorage.getItem('yt_api_key');
 if (savedKey) document.getElementById('ytApiKeyInput').value = savedKey;
@@ -1688,8 +1689,10 @@ document.getElementById('btnFetchTrending').onclick = async () => {
             artist: item.snippet.channelTitle,
             region,
             lang: cc,
-            crowds: ['friends20s', 'family', 'genz', 'lounge30s'],
-            moods: ['banger', 'dance', 'throwback', 'chill'],
+            isShort: q.includes('shorts') || /#shorts/i.test(item.snippet.title),
+            trending: true,
+            crowds: ['friends20s', 'family', 'genz', 'lounge30s', 'marathi_community', 'punjabi_community', 'south_community'],
+            moods: ['banger', 'dance', 'desi_dhol', 'throwback', 'chill'],
             bpm: 120 + Math.floor(Math.random() * 14),
             energy: 7 + Math.floor(Math.random() * 4)
           };
