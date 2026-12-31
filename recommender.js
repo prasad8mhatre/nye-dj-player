@@ -215,6 +215,20 @@ const TRACK_CATALOG = [
     ]
   },
   {
+    id: "Z6NMJ1ig9gw",
+    title: "New Year Party Dance Anthems 2027",
+    artist: "KEDROCK · T-Series",
+    region: "india",
+    lang: "Hindi",
+    crowds: ["friends20s", "family", "genz", "marathi_community", "punjabi_community"],
+    moods: ["banger", "dance", "desi_dhol"],
+    bpm: 128,
+    energy: 10,
+    trending: true,
+    peakStart: 15,
+    peakEnd: 180
+  },
+  {
     id: "k3ijQJjUbTs",
     title: "Soulmate",
     artist: "Badshah & Arijit Singh",

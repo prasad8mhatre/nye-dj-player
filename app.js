@@ -1574,9 +1574,9 @@ document.getElementById('btnAddCustomYt').onclick = () => {
   const raw = document.getElementById('customYtInput').value.trim();
   if (!raw) return;
 
-  // Check if user pasted a YouTube Playlist URL (?list=...)
+  // Check if user pasted a standard YouTube Playlist URL (?list=PL..., skip dynamic RD radio mixes so v= plays)
   const listMatch = raw.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-  if (listMatch) {
+  if (listMatch && !listMatch[1].startsWith('RD')) {
     const listId = listMatch[1];
     const p = getDeckPlayer(state.activeDeck);
     if (p && state.playersReady[state.activeDeck] && p.loadPlaylist) {
