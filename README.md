@@ -1,5 +1,7 @@
 # 31 Dec · NYE Audio + Video DJ Cinema Player
 
+**Live App (Cloudflare):** https://nye-dj-player.sarathi-mcp-worker.workers.dev
+
 A production-ready, Netflix-style **YouTube Audio + Video DJ Player** with a 3-question party profiler, BPM-paced recommendation engine, dual-deck auto-mixing, beat-reactive lighting & equalizer, follow-along dance coach, and synced bottom lyrics.
 
 ## Run Locally
