@@ -23,6 +23,46 @@ const TRACK_CATALOG = [
     peakStart: 22,
     peakEnd: 88
   },
+  {
+    id: "mW67u_hWiSo",
+    title: "Apsara Aali",
+    artist: "Bela Shende & Ajay-Atul",
+    region: "india_marathi",
+    lang: "Marathi",
+    crowds: ["marathi_community", "family", "lounge30s", "friends20s"],
+    moods: ["desi_dhol", "dance", "throwback"],
+    bpm: 120,
+    energy: 8,
+    peakStart: 20,
+    peakEnd: 85
+  },
+  {
+    id: "u6rKhw7nFbE",
+    title: "Dolby Walya",
+    artist: "Ajay-Atul & Earl Edgar",
+    region: "india_marathi",
+    lang: "Marathi",
+    crowds: ["marathi_community", "friends20s", "genz", "family"],
+    moods: ["banger", "desi_dhol", "dance"],
+    bpm: 130,
+    energy: 10,
+    trending: true,
+    peakStart: 22,
+    peakEnd: 88
+  },
+  {
+    id: "fvWl5e0vYW8",
+    title: "Shantabai",
+    artist: "Sanjay Londhe",
+    region: "india_marathi",
+    lang: "Marathi",
+    crowds: ["marathi_community", "friends20s", "genz", "family"],
+    moods: ["banger", "desi_dhol", "dance"],
+    bpm: 132,
+    energy: 10,
+    peakStart: 18,
+    peakEnd: 84
+  },
 
   // INDIA — SOUTH (Tamil / Telugu / Pan-India)
   {
@@ -106,7 +146,7 @@ const TRACK_CATALOG = [
     id: "VNs_cCtdbPc",
     title: "Brown Munde",
     artist: "AP Dhillon",
-    region: "india",
+    region: "india_punjabi",
     lang: "Punjabi",
     crowds: ["genz", "friends20s"],
     moods: ["banger", "chill"],
@@ -358,7 +398,7 @@ const TRACK_CATALOG = [
     id: "5Eqb_-j3FDA",
     title: "Pasoori",
     artist: "Ali Sethi & Shae Gill",
-    region: "india",
+    region: "india_punjabi",
     lang: "Punjabi / Urdu",
     crowds: ["friends20s", "lounge30s", "family"],
     moods: ["chill", "dance"],
@@ -526,6 +566,18 @@ const TRACK_CATALOG = [
   },
 
   // LATIN AMERICA / SPAIN
+  {
+    id: "NUsoVlDFqZg",
+    title: "Bailando",
+    artist: "Enrique Iglesias",
+    region: "latam",
+    lang: "Spanish",
+    crowds: ["friends20s", "family", "lounge30s"],
+    moods: ["dance", "banger"],
+    bpm: 120,
+    energy: 9,
+    trending: true
+  },
   {
     id: "kJQP7kiw5Fk",
     title: "Despacito",
