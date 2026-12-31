@@ -146,6 +146,7 @@ const state = {
   countdownSec: 10,
   crossfader: 0, // 0 = A, 100 = B
   isMixing: false,
+  lastMixFinishedAt: 0,
   clipLoop: { active: false, start: 0, end: 0 },
   playersReady: { A: false, B: false },
   confetti: Array.from({ length: 70 }, () => ({
@@ -281,19 +282,16 @@ function createDeckPlayer(elId, deckName, initialVideoId, shouldAutoplay) {
         }
       },
       onError: () => {
-        // Hide unavailable YouTube screen completely, purge from queue, and mix immediately
+        // Hide unavailable YouTube screen completely and mix to next track without double-skipping
         const layerEl = document.getElementById(deckName === 'A' ? 'layerA' : 'layerB');
         if (layerEl) layerEl.style.opacity = '0';
-        if (deckName === state.activeDeck) {
+        if (deckName === state.activeDeck && !state.isMixing) {
           const track = state.queue[state.currentIndex];
           startFallbackBeat(track ? track.bpm : 126);
           if (state.queue.length > 1) {
-            state.queue.splice(state.currentIndex, 1);
-            if (state.currentIndex >= state.queue.length) state.currentIndex = 0;
-            renderQueue();
             setTimeout(() => {
-              if (fallbackBeatTimer) triggerAutoMixNow();
-            }, 350);
+              if (fallbackBeatTimer && !state.isMixing) triggerAutoMixNow();
+            }, 600);
           }
         }
       },
@@ -447,6 +445,7 @@ document.getElementById('btnStartParty').onclick = () => {
   showHud();
 
   state.isPlaying = false;
+  state.lastMixFinishedAt = Date.now();
   document.getElementById('btnPlayPause').textContent = '▶ Play';
 
   if (!playerA || !playerB) {
@@ -601,6 +600,7 @@ function renderQueue() {
 
 function jumpToTrack(idx) {
   state.currentIndex = idx;
+  state.lastMixFinishedAt = Date.now();
   const p = getDeckPlayer(state.activeDeck);
   cueDeck(state.activeDeck, state.queue[idx], true);
   if (p && state.playersReady[state.activeDeck]) p.playVideo();
@@ -679,6 +679,7 @@ function finishMix(nextDeck, nextIndex) {
   state.activeDeck = nextDeck;
   state.currentIndex = nextIndex;
   state.isMixing = false;
+  state.lastMixFinishedAt = Date.now();
   updateNowPlayingUI();
   renderQueue();
 
@@ -777,16 +778,18 @@ setInterval(() => {
 
   // Trigger mix before slow outro, OR right after peak-beat section ends when this track is in Peak mode
   const usePeak = isTrackPeakActive(track);
-  const peakCutoff = usePeak
+  const startSec = getTrackStartSeconds(track);
+  const rawPeakCutoff = usePeak
     ? (track.peakEnd || (dur > 90 ? Math.round(dur * 0.58) : dur))
     : dur;
+  const peakCutoff = Math.max(startSec + 20, rawPeakCutoff);
   const effectiveEnd = Math.min(dur, peakCutoff);
   const mixTriggerRemaining = state.fadeDurationSec + (!usePeak && dur > 90 ? state.outroSkipSec : 0);
 
   // Netflix-style "Next Up" card 8s before auto-mix starts
   const nextTrack = state.queue[(state.currentIndex + 1) % state.queue.length];
   const nextCard = document.getElementById('nextUpCard');
-  if (state.autoMixEnabled && dur > 30 && effectiveEnd - t <= mixTriggerRemaining + 8 && effectiveEnd - t > mixTriggerRemaining && nextTrack) {
+  if (state.isPlaying && state.autoMixEnabled && dur > 30 && t > 2 && effectiveEnd - t <= mixTriggerRemaining + 8 && effectiveEnd - t > mixTriggerRemaining && nextTrack) {
     document.getElementById('nextUpTitle').textContent = `${nextTrack.title} — ${nextTrack.artist}`;
     nextCard.classList.remove('hidden');
   } else {
@@ -812,8 +815,9 @@ setInterval(() => {
     p.seekTo(state.clipLoop.start, true);
   }
 
-  // Auto-mix before slow outro / after peak beat section
-  if (state.autoMixEnabled && !state.isMixing && dur > 30 && effectiveEnd - t <= mixTriggerRemaining) {
+  // Auto-mix only when actively playing, at least 12s after last mix, and valid playhead
+  const cooldownOk = Date.now() - state.lastMixFinishedAt > 12000;
+  if (state.isPlaying && state.autoMixEnabled && !state.isMixing && cooldownOk && dur > 30 && t > 2 && effectiveEnd - t <= mixTriggerRemaining) {
     triggerAutoMixNow();
   }
 }, 400);
